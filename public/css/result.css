@@ -1,0 +1,73 @@
+/* Basic styling for the container */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+  }
+  
+  /* Styling for the image and 3D frame row */
+  .row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  
+  .row > div {
+    flex: 1;
+    margin: 10px;
+  }
+  
+  .img-fluid {
+    width: 100%; /* Ensures images take full width of the container */
+    height: 400px; /* Keeps a uniform height */
+    object-fit: cover;
+  }
+  
+  /* Styling for the result and chat interface section */
+  .results-chat-container {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .results-chat-container > div {
+    flex: 1;
+    margin: 10px;
+  }
+  
+  #model-container iframe {
+    width: 100%; /* Ensures the iframe takes full width */
+    height: 400px; /* Matches the image height */
+  }
+  
+  /* Chat interface styling */
+  .chat-container {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  
+  .input-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .input-container textarea {
+    width: calc(100% - 80px);
+    resize: none;
+  }
+  
+  .input-container button {
+    width: 70px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .input-container button:hover {
+    background-color: #45a049;
+  }
+  
