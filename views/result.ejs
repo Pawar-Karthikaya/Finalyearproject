@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Identification Results</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/nature-theme.css"> <!-- New CSS file -->
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/assis.css">
+  <script defer src="/js/3dmodelrender.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markdown-it@13.0.1/dist/markdown-it.min.js"></script>
+  <script>
+    async function fetchWikiInfo(title) {
+      const elementId = "description";
+      
+      console.log(`Fetching info for: ${title}, displaying in element: ${elementId}`); // For debugging
+      try {
+         const response = await axios.get('https://myflaskapi-1.onrender.com/api/wiki_info', {
+            params: { title }
+         });
+   
+        const descriptionElement = document.getElementById(elementId);
+        descriptionElement.innerText = response.data["General Information"];
+   
+        // Check if the element exists before trying to set innerText
+        if (descriptionElement) {
+            if (response.data) {
+               descriptionElement.innerText = response.data["General Information"];
+            } else {
+               descriptionElement.innerText = "Unexpected response format";
+            }
+        } else {
+            console.error(`Element with ID ${elementId} not found in the DOM.`);
+        }
+      } catch (error) {
+         const errorText = error.response ? `Error: ${error.response.data}` :
+                           error.request ? "No response received from server." :
+                           `Error: ${error.message}`;
+         
+         const descriptionElement = document.getElementById(elementId);
+         if (descriptionElement) {
+            descriptionElement.innerText = errorText;
+         }
+         console.error("Error details:", error);
+      }
+   }
+  </script>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <a class="navbar-brand" href="/">Plant Identifier</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="/">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/about">About</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/contact">Contact</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <h1>Plant Identification Results</h1>
+  
+    <% if (error) { %>
+      <h3 class="text-danger">Error: <%= error %></h3>
+    <% } else { %>
+  
+      <!-- Row to display uploaded image and 3D model side by side -->
+      <div class="row">
+        <div class="col-md-6 text-center">
+          <h3>Uploaded Image</h3>
+          <img 
+            src="<%= imageUrl %>" 
+            alt="Uploaded Plant Image" 
+            class="img-fluid border"
+            style="width: 100%; height: 400px; object-fit: cover;" 
+          />
+        </div>
+        <div class="col-md-6 text-center">
+          <h3>3D Model Viewer</h3>
+          <div id="model-container">
+            <iframe
+              width="100%"
+              height="400px"
+              src=""
+              frameborder="0"
+              allowfullscreen
+              allow="autoplay; fullscreen; vr">
+            </iframe>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Display plant identification results -->
+      <div class="mt-4">
+        <h2>Plant Details</h2>
+        <ul class="list-group">
+            <% results.forEach((result, index) => { %>
+              <li class="list-group-item">
+                <strong>Common Name:</strong> 
+                <span id="common-name"><%= result.commonNames.split(',')[0] %></span><br />
+                <strong>Scientific Name:</strong>
+                <span id="scientific-Name"><%= result.scientificName %></span><br />
+                <strong>Family:</strong> <%= result.family %><br />
+                <strong>Score:</strong> <%= result.score %>%<br />
+                <strong>IUCN Status:</strong> <%= result.iucnStatus %><br />
+                
+                <!-- Button to fetch and display additional info -->
+                <button onclick=" const title=document.getElementById('scientific-Name').innerText; fetchWikiInfo(title);">More information</button>
+                <p id="description"></p>
+              </li>
+            <% }) %>
+        </ul>
+      </div>
+    
+    <% } %>
+
+    <!-- Chat Interface -->
+  <div class="chat-container mt-4" style="max-width: 400px; margin: auto;">
+    <div class="messages" id="messages">
+        <!-- Messages will be added here -->
+    </div>
+    <div class="language-select">
+        <label for="languageForm">Select Language:</label>
+        <select id="languageForm">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="as">Assamese</option>
+            <option value="bn">Bengali</option>
+            <option value="gu">Gujarati</option>
+            <option value="hi">Hindi</option>
+            <option value="kn">Kannada</option>
+            <option value="Mr">Marathi</option>
+            <!-- Add more languages as needed -->
+        </select>
+    </div>
+    <div class="input-container">
+        <textarea id="query" placeholder="Ask your Query"></textarea>
+        <button id="sendButton">Send</button>
+    </div>
+</div>
+
+    
+  </div>
+
+  
+  <script>
+      const url = "http://127.0.0.1:5000/process"; // Adjust this if the server is hosted remotely
+      const md = new markdownit(); // Initialize Markdown-it
+
+      document.getElementById("sendButton").addEventListener("click", assistent);
+
+      function assistent() {
+          const lang = document.getElementById("languageForm").value;
+          const query = document.getElementById("query").value.trim();
+
+          // Check if the query is not empty
+          if (!query) return;
+
+          // Create a message for the user's query
+          const userMessageElement = document.createElement("div");
+          userMessageElement.classList.add("message", "user-message");
+          userMessageElement.textContent = query; // Display user's query as plain text
+          document.getElementById("messages").appendChild(userMessageElement);
+
+          // Clear the input field
+          document.getElementById("query").value = "";
+
+          // Auto-scroll to the bottom of the messages container
+          const messagesContainer = document.getElementById("messages");
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+          // Define the data to send in the request
+          const data = {
+              language: lang,
+              query: query
+          };
+
+          // Send a POST request with JSON data
+          fetch(url, {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json"
+              },
+              body: JSON.stringify(data)
+          })
+          .then(response => {
+              if (!response.ok) {
+                  throw new Error(`HTTP error! Status: ${response.status}`);
+              }
+              return response.json();
+          })
+          .then(data => {
+              console.log("Response from server:", data);
+              // Create a message for the bot's response
+              const botMessageElement = document.createElement("div");
+              botMessageElement.classList.add("message", "bot-message");
+              
+              // Convert Markdown to HTML and set it as innerHTML
+              botMessageElement.innerHTML = md.render(data.data || "No response from server."); // Adjust based on your server's response
+              messagesContainer.appendChild(botMessageElement);
+              
+              // Auto-scroll after bot response
+              messagesContainer.scrollTop = messagesContainer.scrollHeight;
+          })
+          .catch(error => {
+              console.error("Failed to connect:", error);
+              // Show an error message
+              const errorMessageElement = document.createElement("div");
+              errorMessageElement.classList.add("message", "bot-message");
+              errorMessageElement.textContent = "Error: Unable to connect to the server.";
+              messagesContainer.appendChild(errorMessageElement);
+              // Clear the input field on error
+              document.getElementById("query").value = "";
+              messagesContainer.scrollTop = messagesContainer.scrollHeight;
+          });
+      }
+  </script>
+
+  
+</body>
+  
+  

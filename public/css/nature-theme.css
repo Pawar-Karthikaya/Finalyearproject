@@ -1,0 +1,118 @@
+/* Nature-themed color palette */
+:root {
+  --primary-green: #4CAF50; /* Vibrant green */
+  --light-green: #A5D6A7;  /* Light green for accents */
+  --dark-green: #2E7D32;   /* Darker green for headers */
+  --background-green: #fbfcfe; /* Soft green background */
+  --text-dark: #1B5E20;     /* Dark text color for readability */
+}
+
+/* Apply background and typography styling */
+body {
+  background-color: #e5e5e7;
+  margin: 0; /* Remove default margin to align with the navigation */
+  padding: 0;
+}
+
+/* Navigation bar styling */
+/* Navigation bar styling */
+.navbar {
+  background-color: rgb(4, 45, 4); /* Solid color */
+  position: fixed; /* Fixed position */
+  top: 0;
+  width: 100%; /* Ensures it spans the full width */
+  z-index: 1000; /* Stays above other content */
+  
+  margin-bottom: 0;
+}
+
+.navbar-brand {
+  color: white !important;
+  font-weight: bold;
+  font-size: 1.5em; /* Larger font size for branding */
+}
+
+.navbar-nav .nav-link {
+  color: white !important;
+  transition: color 0.3s; /* Smooth transition effect */
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--light-green); /* Hover effect */
+}
+
+/* Background image styling */
+/* Background image styling */
+.botni-img {
+  background-image: url("\\uploads\\bg.jpg");
+  background-repeat: no-repeat;
+  background-attachment: scroll; /* Background moves with content */
+  background-size: 100%;
+  background-position: center;
+  width: 1160px; /* Full width */
+  min-height: 200px; /* Full height */
+  margin-top: 10px;
+  padding: 20px; /* Added padding for better content spacing */
+}
+
+/* Media query for smaller screens */
+@media (max-width: 480px) {
+  .abc {
+      background-size: 100% auto; /* Adjust the width to 100% and height automatically */
+  }
+}
+
+/* Other styling */
+.btn-primary {
+  background-color: var(--dark-green);
+  border-color: var(--dark-green);
+  transition: background-color 0.3s, border-color 0.3s; /* Smooth transition */
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-green);
+  border-color: var(--primary-green);
+}
+
+/* Additional sections */
+.container h1, h2, h3 {
+  color: var(--dark-green);
+  margin-bottom: 20px; /* Added margin for better spacing */
+}
+
+.form-group label {
+  color: var(--text-dark);
+  font-weight: bold; /* Enhanced readability */
+}
+
+footer {
+  background-color: var(--light-green);
+  padding: 20px; /* Padding for content spacing */
+}
+
+.container1{
+  color: rgb(4, 45, 4);
+  width: 450px;
+  margin-top: 50px;
+
+  p{
+    font-weight: bold;
+  }
+}
+
+.bg2{
+  background-image: url("\\uploads\\bg2.jpg");
+  background-repeat: no-repeat;
+  background-attachment: scroll; /* Background moves with content */
+  background-size: 100%;
+  background-position: center;
+  width: 1160px; /* Full width */
+  height: 600px; /* Full height */
+  
+   /* Added padding for better content spacing */
+}
+
+.bg2-textformat{
+  width: 500px;
+  margin-left: 500px;
+}
